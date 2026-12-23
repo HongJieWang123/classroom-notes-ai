@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>课堂速记 AI 助手 · 交互原型</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="stage">
+  <div class="intro">
+    <span class="badge">AI 课程实践 · 可交互原型</span>
+    <h1>课堂速记 <span>AI 助手</span></h1>
+    <p>把课堂的"声音"自动变成可检索、可复习、可共享的知识资产。这是一个可以真实点按体验的高保真原型。</p>
+    <div class="tips">
+      <b>体验指引</b><br>
+      ① 在「速记」页点击红色按钮<b>开始录音</b><br>
+      ② 可点「标记重点」，再点停止<br>
+      ③ 观看 AI 转写与生成动画，自动进入笔记<br>
+      ④ 在「笔记」页翻看复习卡片<br>
+      ⑤ 在「问答」页点击快捷问题或自行提问
+    </div>
+  </div>
+
+  <div class="phone">
+    <div class="screen">
+      <div class="notch"></div>
+      <div class="status"><span>9:41</span><span>5G ▮▮▮ 86%</span></div>
+      <div class="topbar">
+        <h2 id="barTitle">课堂速记</h2>
+        <div class="sub" id="barSub">数据结构 · 第5讲</div>
+      </div>
+      <div class="content">
+        <!-- 速记页 -->
+        <div class="page active" id="p-record">
+          <div class="course-chip">
+            <div><div class="name">数据结构 · 快速排序</div><div class="meta">周三 3-4 节 · 信息楼 302</div></div>
+            <span style="font-size:18px">📚</span>
+          </div>
+          <div class="live-card">
+            <div class="rec-state"><span class="dot" id="recDot"></span><span id="recLabel">准备就绪</span></div>
+            <div class="timer" id="timer">00:00</div>
+            <div class="wave" id="wave"></div>
+            <div class="rec-btn" id="recBtn">●</div>
+            <div class="hint" id="recHint">点击开始录音</div>
+            <div class="btn-row">
+              <button class="btn btn-ghost" id="markBtn" disabled>⭐ 标记重点</button>
+              <button class="btn btn-primary" id="pauseBtn" disabled>⏸ 暂停</button>
+            </div>
+          </div>
+          <div class="hint">录音结束后，AI 自动完成转写、结构化与重点抽取<br>并对低置信度片段提示人工校正</div>
+        </div>
+
+        <!-- 笔记页 -->
+        <div class="page" id="p-notes">
+          <div class="note-head"><div class="t">第5讲 · 快速排序</div><span class="tag">AI 已生成</span></div>
+          <div class="card">
+            <h4>【核心知识点】</h4>
+            <ul>
+              <li>分治思想：选枢纽 → 分区 → 递归</li>
+              <li>平均时间复杂度 <span class="hl">O(nlogn)</span>，空间 O(logn)</li>
+              <li>不稳定排序，原地划分</li>
+            </ul>
+          </div>
+          <div class="card g">
+            <h4>【课堂例题】</h4>
+            <p>对 [6,1,8,2,5] 取首元素 6 为枢纽，一次划分后为 [1,2,5,6,8]，枢纽归位。</p>
+          </div>
+          <div class="card o">
+            <h4>【易错点】</h4>
+            <p>有序数组取首元素为枢纽会退化为 <span class="hl">O(n²)</span>，需改用"三数取中法"。</p>
+          </div>
+          <div class="flash" onclick="this.classList.toggle('open')">
+            <div class="q">🧠 复习卡片 1/8：快速排序的平均时间复杂度？</div>
+            <div class="a">点击展开 → O(nlogn)；最坏情况 O(n²)。</div>
+          </div>
+          <div class="flash" onclick="this.classList.toggle('open')">
+            <div class="q">🧠 复习卡片 2/8：如何避免退化为 O(n²)？</div>
+            <div class="a">点击展开 → 三数取中法或随机化选择枢纽。</div>
+          </div>
+          <button class="btn btn-green" style="width:100%" onclick="toast('已生成 8 张卡片，明日推送复习提醒')">开始复习 · 8 张卡片</button>
+        </div>
+
+        <!-- 问答页 -->
+        <div class="page" id="p-qa">
+          <div class="src">
+            <span onclick="ask('快速排序的枢纽怎么选比较好？')">枢纽怎么选？</span>
+            <span onclick="ask('快速排序是稳定的吗？')">稳定性？</span>
+            <span onclick="ask('最坏情况时间复杂度是多少？')">最坏复杂度？</span>
+          </div>
+          <div id="chatBox">
+            <div class="msg ai"><div class="bubble">你好！我是基于本班课堂笔记的知识库助手，可以针对课程内容提问，每个回答都会标注出处。<span class="cite">来源：班级知识库</span></div></div>
+          </div>
+          <div class="qa-input">
+            <input id="qaText" placeholder="针对课堂内容提问…" onkeydown="if(event.key==='Enter')ask()">
+            <button class="send" onclick="ask()">↑</button>
+          </div>
+        </div>
+      </div>
+      <div class="tabbar">
+        <div class="tab active" data-p="record" onclick="switchTab(this)"><span class="ic"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4M9 21h6"/></svg></span>速记</div>
+        <div class="tab" data-p="notes" onclick="switchTab(this)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h7"/></svg></span>笔记</div>
+        <div class="tab" data-p="qa" onclick="switchTab(this)"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 5h16v12H9l-5 4z"/><path d="M9 10h6M9 13h4"/></svg></span>问答</div>
+      </div>
+      <div class="toast" id="toast"></div>
+      <div class="overlay" id="overlay">
+        <div class="spinner"></div>
+        <h3 id="ovTitle">AI 正在处理…</h3>
+        <p id="ovDesc">语音转写 → 结构化抽取 → 生成笔记</p>
+        <div class="bar"><i id="ovBar"></i></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

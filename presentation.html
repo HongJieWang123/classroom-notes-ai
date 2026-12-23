@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>课堂速记 AI 助手 · 项目汇报</title>
+<style>
+  :root{--blue:#2E5EAA;--blue-d:#1C3F72;--orange:#f2a93b;--grey:#66748a;--ink:#23303f}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;background:#0f172a;color:var(--ink);overflow:hidden}
+  .deck{position:relative;width:100vw;height:100vh;display:flex;align-items:center;justify-content:center}
+  .slide{position:absolute;width:min(1180px,94vw);height:min(664px,88vh);background:#fff;border-radius:18px;box-shadow:0 25px 70px rgba(0,0,0,.45);padding:44px 56px;display:none;flex-direction:column;overflow:hidden}
+  .slide.active{display:flex;animation:in .35s}
+  @keyframes in{from{opacity:0;transform:translateY(14px) scale(.99)}to{opacity:1;transform:none}}
+  .slide::before{content:"";position:absolute;top:0;left:0;right:0;height:6px;background:linear-gradient(90deg,var(--blue),var(--orange))}
+  .kicker{font-size:13px;color:var(--orange);font-weight:700;letter-spacing:2px;margin-bottom:8px}
+  h1{font-size:40px;color:var(--blue-d);line-height:1.35;margin-bottom:14px}
+  h2{font-size:30px;color:var(--blue-d);margin-bottom:16px}
+  .lead{font-size:17px;color:#4c5c72;line-height:1.8;margin-bottom:18px}
+  .body{flex:1;display:flex;gap:30px;align-items:center;min-height:0}
+  .body.col{flex-direction:column;align-items:stretch;justify-content:center}
+  .txt{flex:1;font-size:15px;line-height:1.9;color:#334}
+  .txt p{margin-bottom:12px}
+  .txt ul,.txt ol{margin:8px 0 8px 22px}
+  .txt li{margin:8px 0}
+  .txt b{color:var(--blue-d)}
+  .med{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
+  .med img{max-width:100%;max-height:100%;border:1px solid #e2e8f0;border-radius:10px;box-shadow:0 4px 18px rgba(30,60,100,.1)}
+  .tags{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .tags span{background:#eaf1fb;color:var(--blue);padding:6px 14px;border-radius:20px;font-size:13px;font-weight:600}
+  .cards{display:flex;gap:16px;margin-top:10px}
+  .cards .c{flex:1;background:#f5f8fc;border-radius:12px;padding:18px;border-top:4px solid var(--blue)}
+  .cards .c.g{border-top-color:#2e8b57}.cards .c.o{border-top-color:#d97a2b}.cards .c.p{border-top-color:#6a4c93}
+  .cards .c h3{font-size:16px;color:var(--blue-d);margin-bottom:8px}
+  .cards .c p{font-size:13px;line-height:1.75;color:#455}
+  .num{font-size:34px;font-weight:800;color:var(--blue)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{background:var(--blue);color:#fff;padding:11px 14px;text-align:left}
+  td{border:1px solid #e2e8f0;padding:10px 14px;line-height:1.6}
+  tr:nth-child(even) td{background:#f7fafd}
+  .hl{background:#fff4e2;color:#b5651d;font-weight:700}
+  .quote{background:#f0f6fd;border-left:5px solid var(--blue);padding:20px 24px;border-radius:0 10px 10px 0;font-size:17px;line-height:1.85;color:var(--blue-d)}
+
+  /* 封面 */
+  .cover{background:linear-gradient(145deg,#1c3f72,#2e5eaa 55%,#4a86c8);color:#fff;justify-content:center}
+  .cover::before{background:var(--orange)}
+  .cover .kicker{color:#ffd479}
+  .cover h1{color:#fff;font-size:46px}
+  .cover h1 span{color:#ffd479}
+  .cover .sub{font-size:20px;opacity:.92;margin:8px 0 26px}
+  .cover .meta{font-size:15px;opacity:.85;line-height:2}
+  .cover .line{width:80px;height:4px;background:var(--orange);margin-bottom:24px}
+
+  /* 控制条 */
+  .ctrl{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.12);backdrop-filter:blur(8px);padding:8px 18px;border-radius:30px;color:#fff;z-index:50}
+  .ctrl button{background:rgba(255,255,255,.2);border:none;color:#fff;width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:16px;transition:.2s}
+  .ctrl button:hover{background:rgba(255,255,255,.35)}
+  .ctrl .pg{font-size:13px;min-width:56px;text-align:center;font-variant-numeric:tabular-nums}
+  .progress{position:fixed;bottom:0;left:0;height:3px;background:var(--orange);transition:width .3s;z-index:50}
+  .foot{position:absolute;bottom:14px;right:56px;font-size:11px;color:#aab5c4}
+  .foot b{color:var(--blue)}
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+  <!-- 1 封面 -->
+  <section class="slide cover active">
+    <div class="kicker">人工智能课程 · 实践任务项目汇报</div>
+    <h1>课堂速记 <span>AI 助手</span></h1>
+    <div class="sub">让每一节课都留下痕迹 —— 用 AI 解决一个真实的学习痛点</div>
+    <div class="line"></div>
+    <div class="meta">设计者：大二工科学生 · 班级学习委员<br>技术路线：语音转写 + 大模型结构化 + RAG 知识库问答<br>2026 年 12 月</div>
+  </section>
+
+  <!-- 2 选题 -->
+  <section class="slide">
+    <div class="kicker">01 · 意图识别</div>
+    <h2>问题从哪来：记了 = 没记</h2>
+    <div class="body">
+      <div class="txt">
+        <p>信息从"老师讲授"到"期末可用"，在 <b>记—理—用</b> 三段中层层流失，可用信息不足一成。</p>
+        <ul>
+          <li><b>和我相关：</b>每周 6 门课 + 学委身份，既记笔记又要答疑整理</li>
+          <li><b>真实场景：</b>复习时找不到老师反复强调的知识点在哪一页</li>
+          <li><b>核心意图：</b>把课堂的"声音"变成可检索、可复习、可共享的知识资产</li>
+        </ul>
+        <div class="tags"><span>高频刚需</span><span>双重身份</span><span>可自我验证</span></div>
+      </div>
+      <div class="med"><img src="assets/fig1_scene.png" alt="信息流失场景"></div>
+    </div>
+    <div class="foot"><b>课堂速记 AI 助手</b> · 02</div>
+  </section>
+
+  <!-- 3 需求 -->
+  <section class="slide">
+    <div class="kicker">02 · 需求分析</div>
+    <h2>用例图：谁在用，用什么</h2>
+    <div class="body">
+      <div class="txt">
+        <p>通过用例图把模糊需求转化为 <b>3 类参与者 × 7 组用例</b>，并划清权限边界：</p>
+        <ul>
+          <li><b>学生：</b>录音、转写校对、生成笔记、抽取重点、复习卡片、知识库问答</li>
+          <li><b>学委：</b>额外管理班级知识库、查看高频问题</li>
+          <li><b>教师：</b>查看学情反馈与薄弱知识点</li>
+        </ul>
+        <div class="quote" style="font-size:14px;padding:14px 18px">边界澄清：教师不直接录音，学委比学生多出管理权限——这直接决定了架构中"管理台"这一层的存在。</div>
+      </div>
+      <div class="med"><img src="assets/fig2_usecase.png" alt="用例图"></div>
+    </div>
+    <div class="foot"><b>课堂速记 AI 助手</b> · 03</div>
+  </section>
+
+  <!-- 4 竞品与选型 -->
+  <section class="slide">
+    <div class="kicker">03 · 竞品分析 & 方案选型</div>
+    <h2>先体验竞品，再自己做决策</h2>
+    <div class="body col" style="justify-content:flex-start">
+      <table>
+        <tr><th>方案 / 竞品</th><th>做法</th><th>体验后的短板</th></tr>
+        <tr><td>手工笔记</td><td>手抄 / 平板手写</td><td>跟不上语速，难以检索</td></tr>
+        <tr><td>录音笔 + 人工</td><td>录音后自己听写</td><td>回听成本极高</td></tr>
+        <tr><td>通用 AI 听记工具</td><td>录音丢给大模型总结</td><td>输出零散，无班级知识库与复习闭环</td></tr>
+        <tr class="hl"><td>课代表 AI（本方案）</td><td>录音→结构化笔记→知识库→问答+复习</td><td>需解决转写准确率与 token 成本</td></tr>
+      </table>
+      <div class="body" style="margin-top:16px">
+        <div class="txt" style="flex:0.9">
+          <p><b>选型结论：</b>保留"人工校正"环节，宁可多花 30 秒确认，也要保证笔记可信。</p>
+          <p style="font-size:13px;color:#66748a">生成式 AI 的价值不在"转文字"，而在语义级归纳、抽取与带出处问答。</p>
+        </div>
+        <div class="med" style="flex:1.1"><img src="assets/fig3_radar.png" alt="方案对比雷达图" style="max-height:300px"></div>
+      </div>
+    </div>
+    <div class="foot"><b>课堂速记 AI 助手</b> · 04</div>
+  </section>
+
+  <!-- 5 系统实现 -->
+  <section class="slide">
+    <div class="kicker">04 · 系统实现</div>
+    <h2>架构与流程：从声音到知识</h2>
+    <div class="body">
+      <div class="med" style="flex:1.1"><img src="assets/fig4_arch.png" alt="架构图"></div>
+      <div class="txt" style="flex:0.9">
+        <p><b>五层架构：</b>用户层 → 应用服务层 → AI 能力层 → 数据层 → 基础设施。</p>
+        <p><b>AI 能力层</b>是核心：Whisper 转写 · LLM 摘要抽重点 · Embedding 向量化 · RAG 检索。</p>
+        <div class="cards" style="flex-direction:column;gap:10px">
+          <div class="c"><h3>主流程 · 人在回路</h3><p>录音 → 转写 → <b>质量判断</b>（不合格则人工校正）→ 结构化 → 入库 → 复习/问答</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="foot"><b>课堂速记 AI 助手</b> · 05</div>
+  </section>
+
+  <!-- 6 界面与原型 -->
+  <section class="slide">
+    <div class="kicker">04 · 系统实现 · 关键界面 & 交互原型</div>
+    <h2>能真实点按体验的一版原型</h2>
+    <div class="body" style="align-items:flex-end;gap:18px">
+      <div class="med"><img src="assets/fig4_ui_record.png" alt="录音页" style="max-height:400px"></div>
+      <div class="med"><img src="assets/fig4_ui_notes.png" alt="笔记页" style="max-height:400px"></div>
+      <div class="med"><img src="assets/fig4_ui_qa.png" alt="问答页" style="max-height:400px"></div>
+    </div>
+    <div class="tags" style="margin-top:14px"><span>录音 + 重点标记</span><span>结构化笔记 + 复习卡片</span><span>带出处的知识库问答</span><span>→ 见 prototype.html</span></div>
+    <div class="foot"><b>课堂速记 AI 助手</b> · 06</div>
+  </section>
+
+  <!-- 7 复盘 -->
+  <section class="slide">
+    <div class="kicker">05 · 项目复盘</div>
+    <h2>和 AI 协作：它提速，我把关</h2>
+    <div class="body">
+      <div class="txt">
+        <p>核心原则：<b>我负责定目标、做判断、把质量关；AI 负责发散、生成和提速。</b></p>
+        <ol>
+          <li>把"模糊意图"说清楚，比动手更费劲——提示词质量决定协作上限</li>
+          <li>AI 擅长"从 0 到 0.8"，"从 0.8 到 1"靠人做场景判断</li>
+          <li>警惕"看起来很对"：曾出现不存在的函数，因此坚持人工校正与出处标注</li>
+        </ol>
+      </div>
+      <div class="med"><img src="assets/fig5_collab.png" alt="协作时间线"></div>
+    </div>
+    <div class="foot"><b>课堂速记 AI 助手</b> · 07</div>
+  </section>
+
+  <!-- 8 token经济 -->
+  <section class="slide">
+    <div class="kicker">06 · 课堂作业</div>
+    <h2>课上概念体会：Token 经济</h2>
+    <div class="body">
+      <div class="txt">
+        <p>大模型按 token 计费：<b>输入提示词 + 输出回答都在花钱</b>。"经济地表达"与"经济地计算"是同一件事。</p>
+        <ul>
+          <li><b>上下文是要精打细算的资源：</b>分块摘要 + 增量更新，消耗从 100 降到 28</li>
+          <li><b>token 经济本质是注意力经济：</b>精简输入逼我想清楚"到底要问什么"</li>
+          <li><b>成本意识是新信息素养：</b>知道什么交给 AI、什么自己判断</li>
+        </ul>
+        <div class="quote" style="font-size:14px;padding:12px 16px">无意义的 token 不会变成理解，只会变成账单。</div>
+      </div>
+      <div class="med"><img src="assets/fig6_token.png" alt="token经济"></div>
+    </div>
+    <div class="foot"><b>课堂速记 AI 助手</b> · 08</div>
+  </section>
+
+  <!-- 9 提交清单 -->
+  <section class="slide">
+    <div class="kicker">交付清单</div>
+    <h2>任务要求与交付物对照</h2>
+    <div class="body col" style="justify-content:flex-start">
+      <table>
+        <tr><th>任务项</th><th>交付物</th><th>状态</th></tr>
+        <tr><td>搭建环境 / 建公开仓库</td><td>仓库结构 + README + 首次提交说明</td><td style="color:#2e8b57;font-weight:700">✓ 已备好</td></tr>
+        <tr><td>选题（痛点 + 与自己相关）</td><td>第 1 章意图识别</td><td style="color:#2e8b57;font-weight:700">✓</td></tr>
+        <tr><td>竞品分析 / 方案选型 / 原型</td><td>docs/竞品分析.md + prototype.html</td><td style="color:#2e8b57;font-weight:700">✓</td></tr>
+        <tr><td>六章报告 PDF（图文并茂）</td><td>report/课堂速记AI助手_项目报告.pdf（11 张图）</td><td style="color:#2e8b57;font-weight:700">✓</td></tr>
+        <tr><td>汇报 HTML（PPT 形式）</td><td>presentation.html（本文件）</td><td style="color:#2e8b57;font-weight:700">✓</td></tr>
+      </table>
+      <div class="quote" style="margin-top:22px;font-size:15px">一个真实的痛点 + 一个能跑起来的原型 + 一份有反思的报告，<br>比一个"看起来很厉害"却没落地的项目更有价值。</div>
+      <div class="tags" style="margin-top:18px"><span>← → / 空格 翻页</span><span>感谢聆听，欢迎体验 prototype.html</span></div>
+    </div>
+    <div class="foot"><b>课堂速记 AI 助手</b> · 09</div>
+  </section>
+
+</div>
+<div class="ctrl">
+  <button onclick="go(-1)">‹</button>
+  <span class="pg" id="pg">1 / 9</span>
+  <button onclick="go(1)">›</button>
+</div>
+<div class="progress" id="progress"></div>
+<script>
+const slides=[...document.querySelectorAll('.slide')];let idx=0;
+function show(i){idx=Math.max(0,Math.min(slides.length-1,i));
+  slides.forEach((s,k)=>s.classList.toggle('active',k===idx));
+  document.getElementById('pg').textContent=(idx+1)+' / '+slides.length;
+  document.getElementById('progress').style.width=((idx+1)/slides.length*100)+'%';}
+function go(d){show(idx+d)}
+document.addEventListener('keydown',e=>{if(['ArrowRight',' ','PageDown'].includes(e.key)){e.preventDefault();go(1)}
+  else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(-1)}});
+document.querySelector('.deck').addEventListener('click',e=>{if(e.target===e.currentTarget)go(1)});
+show(0);
+</script>
+</body>
+</html>
